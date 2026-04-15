@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bloco de Notas Essencial | App de Anotações</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container principal estilo card */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.8rem;
+            transition: all 0.2s ease;
+        }
+
+        /* cabeçalho */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(52, 84, 108, 0.25);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1A3C40, #2C5A66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1::before {
+            content: "📓";
+            font-size: 2rem;
+            background: none;
+            color: #2C5A66;
+        }
+
+        .stats {
+            background: white;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1e3b41;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            backdrop-filter: blur(2px);
+        }
+
+        /* área de criação */
+        .note-creator {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+        }
+
+        .creator-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #2c5a66;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid #d4dee8;
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            background: #fefefe;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #2c8f9e;
+            box-shadow: 0 0 0 3px rgba(44, 143, 158, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        button {
+            background: #eef3f7;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #1e4e5a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button i {
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #2c5a66;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary:hover {
+            background: #1f434d;
+            transform: scale(0.97);
+        }
+
+        button:hover {
+            background: #e2eaf0;
+            transform: translateY(-1px);
+        }
+
+        /* grid de notas */
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.6rem;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 1.6rem;
+            padding: 1.2rem 1.2rem 1rem 1.2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .note-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #1e3b41;
+            word-break: break-word;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #2c8f9e;
+            padding-left: 12px;
+        }
+
+        .note-content {
+            color: #2c3e44;
+            line-height: 1.4;
+            font-size: 0.92rem;
+            word-break: break-word;
+            white-space: pre-wrap;
+            margin: 0.6rem 0;
+            flex: 1;
+            max-height: 120px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .note-date {
+            font-size: 0.7rem;
+            color: #869ba3;
+            margin-top: 0.6rem;
+            letter-spacing: 0.3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #e2edf2;
+            padding-top: 0.7rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-edit, .btn-delete {
+            background: none;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.8rem;
+            border-radius: 2rem;
+            box-shadow: none;
+        }
+
+        .btn-edit {
+            background: #e9f0f4;
+            color: #226b7a;
+        }
+
+        .btn-delete {
+            background: #ffe6e5;
+            color: #bc5a4c;
+        }
+
+        .btn-edit:hover {
+            background: #d4e2ea;
+        }
+
+        .btn-delete:hover {
+            background: #fcdad8;
+            color: #a33f2f;
+        }
+
+        /* estado vazio */
+        .empty-notes {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: rgba(255,255,240,0.5);
+            border-radius: 2rem;
+            color: #5f7e88;
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+
+        /* responsividade */
+        @media (max-width: 600px) {
+            body {
+                padding: 0.8rem;
+            }
+            .app-container {
+                padding: 1rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #4e6f7a;
+            border-top: 1px solid #cbdde6;
+            padding-top: 1.2rem;
+        }
+
+        .search-box {
+            margin-bottom: 1.2rem;
+        }
+
+        .search-box input {
+            background: white url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%2380959b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"></circle><line x1="21" y1="21" x2="15" y2="15"></line></svg>') no-repeat 12px center;
+            padding-left: 38px;
+            background-size: 18px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>Bloco de Notas</h1>
+        <div class="stats" id="statsCounter">0 anotações</div>
+    </div>
+
+    <div class="note-creator">
+        <div class="creator-title">
+            <span>✏️</span> Nova anotação
+        </div>
+        <div class="input-group">
+            <input type="text" id="noteTitleInput" placeholder="Título da nota (ex: Ideias, Trabalho, Pessoal)" maxlength="60">
+        </div>
+        <div class="input-group">
+            <textarea id="noteBodyInput" placeholder="Escreva seu conteúdo aqui..."></textarea>
+        </div>
+        <div class="action-buttons">
+            <button id="addNoteBtn" class="btn-primary">➕ Adicionar nota</button>
+            <button id="clearFieldsBtn">🗑️ Limpar campos</button>
+        </div>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="searchNotesInput" placeholder="🔍 Buscar notas por título ou conteúdo...">
+    </div>
+
+    <div id="notesContainer" class="notes-grid">
+        <!-- notas serão injetadas via js -->
+        <div class="empty-notes">✨ Nenhuma nota criada. Comece escrevendo algo acima!</div>
+    </div>
+    <footer>
+        💡 Clique em editar para modificar | Suas notas ficam salvas automaticamente no navegador
+    </footer>
+</div>
+
+<script>
+    // ---------- MODELO DE DADOS ----------
+    let notes = [];         // array de objetos { id, title, content, createdAt, updatedAt }
+    let nextId = 1;
+    let editModeId = null;  // se não for null, indica que estamos editando uma nota existente
+
+    // Elementos DOM
+    const titleInput = document.getElementById('noteTitleInput');
+    const bodyInput = document.getElementById('noteBodyInput');
+    const addBtn = document.getElementById('addNoteBtn');
+    const clearBtn = document.getElementById('clearFieldsBtn');
+    const notesContainer = document.getElementById('notesContainer');
+    const statsSpan = document.getElementById('statsCounter');
+    const searchInput = document.getElementById('searchNotesInput');
+
+    // ---------- FUNÇÕES AUXILIARES ----------
+    function formatDate(timestamp) {
+        if (!timestamp) return 'agora mesmo';
+        const date = new Date(timestamp);
+        return date.toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Salvar no localStorage
+    function saveToLocalStorage() {
+        const dataToStore = {
+            notes: notes,
+            nextId: nextId
+        };
+        localStorage.setItem('notes_app_data', JSON.stringify(dataToStore));
+    }
+
+    // Carregar do localStorage
+    function loadFromLocalStorage() {
+        const stored = localStorage.getItem('notes_app_data');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (parsed.notes && Array.isArray(parsed.notes)) {
+                    notes = parsed.notes;
+                    nextId = parsed.nextId || (notes.length > 0 ? Math.max(...notes.map(n => n.id), 0) + 1 : 1);
+                    // garantir que cada nota tenha updatedAt para consistência
+                    notes.forEach(note => {
+                        if (!note.updatedAt) note.updatedAt = note.createdAt || Date.now();
+                        if (!note.createdAt) note.createdAt = Date.now();
+                    });
+                } else {
+                    initDefaultNotes();
+                }
+            } catch (e) {
+                console.warn("erro ao carregar", e);
+                initDefaultNotes();
+            }
+        } else {
+            initDefaultNotes();
+        }
+        renderNotes();
+    }
+
+    // Notas de exemplo para demonstração
+    function initDefaultNotes() {
+        notes = [
+            {
+                id: 1,
+                title: "Boas-vindas! 📘",
+                content: "Este é seu bloco de notas inteligente.\n- Edite, exclua ou adicione quantas quiser.\n- As notas são salvas automaticamente no navegador.\n- Use a busca para filtrar suas ideias.",
+                createdAt: Date.now() - 86400000,
+                updatedAt: Date.now() - 86400000
+            },
+            {
+                id: 2,
+                title: "Lista de tarefas",
+                content: "✔️ Estudar JavaScript\n✔️ Criar projetos\n✔️ Organizar ideias\n✔️ Beber água",
+                createdAt: Date.now() - 43200000,
+                updatedAt: Date.now() - 43200000
+            },
+            {
+                id: 3,
+                title: "Inspiração",
+                content: "A criatividade é a inteligência se divertindo. - Albert Einstein\n\nContinue inovando!",
+                createdAt: Date.now() - 21600000,
+                updatedAt: Date.now() - 21600000
+            }
+        ];
+        nextId = 4;
+        // garantir consistência
+        notes.forEach(n => {
+            if (!n.updatedAt) n.updatedAt = n.createdAt;
+        });
+        saveToLocalStorage();
+    }
+
+    // Função para resetar formulário (limpar campos e sair do modo edição)
+    function resetForm() {
+        titleInput.value = '';
+        bodyInput.value = '';
+        editModeId = null;
+        addBtn.innerHTML = '➕ Adicionar nota';
+        addBtn.classList.remove('btn-update');
+        addBtn.classList.add('btn-primary');
+        // remover qualquer estilo extra
+    }
+
+    // Preencher formulário para edição
+    function fillFormForEdit(note) {
+        titleInput.value = note.title;
+        bodyInput.value = note.content;
+        editModeId = note.id;
+        addBtn.innerHTML = '✏️ Atualizar nota';
+        addBtn.classList.add('btn-primary');
+    }
+
+    // Adicionar nova nota
+    function addNote() {
+        let title = titleInput.value.trim();
+        let content = bodyInput.value.trim();
+
+        if (title === "" && content === "") {
+            alert("❌ Adicione pelo menos um título ou algum conteúdo para a nota.");
+            return;
+        }
+        if (title === "") title = "Sem título";
+        if (content === "") content = "(sem conteúdo)";
+
+        const now = Date.now();
+        const newNote = {
+            id: nextId++,
+            title: title,
+            content: content,
+            createdAt: now,
+            updatedAt: now
+        };
+        notes.unshift(newNote); // adiciona no início
+        saveToLocalStorage();
+        resetForm();
+        renderNotes();
+    }
+
+    // Atualizar nota existente
+    function updateNote() {
+        if (editModeId === null) return;
+
+        let title = titleInput.value.trim();
+        let content = bodyInput.value.trim();
+        if (title === "" && content === "") {
+            alert("❌ A nota deve ter título ou conteúdo.");
+            return;
+        }
+        if (title === "") title = "Sem título";
+        if (content === "") content = "(sem conteúdo)";
+
+        const index = notes.findIndex(n => n.id === editModeId);
+        if (index !== -1) {
+            notes[index].title = title;
+            notes[index].content = content;
+            notes[index].updatedAt = Date.now();
+            saveToLocalStorage();
+            resetForm();
+            renderNotes();
+        } else {
+            alert("Nota não encontrada, recarregue a página.");
+            resetForm();
+        }
+    }
+
+    // Excluir nota
+    function deleteNoteById(id) {
+        if (confirm("Tem certeza que deseja excluir esta nota permanentemente?")) {
+            notes = notes.filter(n => n.id !== id);
+            if (editModeId === id) resetForm();
+            saveToLocalStorage();
+            renderNotes();
+        }
+    }
+
+    // Editar (acionado pelo botão editar no card)
+    function handleEditNote(id) {
+        const noteToEdit = notes.find(n => n.id === id);
+        if (noteToEdit) {
+            fillFormForEdit(noteToEdit);
+            // rolar suavemente para o criador
+            document.querySelector('.note-creator').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            alert("Nota não encontrada");
+        }
+    }
+
+    // Filtrar notas baseado na busca (case insensitive)
+    function getFilteredNotes() {
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        if (searchTerm === "") return notes;
+        return notes.filter(note => {
+            return note.title.toLowerCase().includes(searchTerm) || 
+                   note.content.toLowerCase().includes(searchTerm);
+        });
+    }
+
+    // Renderizar todas as notas com grid
+    function renderNotes() {
+        const filtered = getFilteredNotes();
+        // atualizar contador
+        const totalNotes = notes.length;
+        const showingMsg = filtered.length !== totalNotes ? ` (${filtered.length} de ${totalNotes} exibidas)` : '';
+        statsSpan.innerHTML = `${totalNotes} anotação${totalNotes !== 1 ? 'ões' : ''}${showingMsg}`;
+
+        if (filtered.length === 0) {
+            notesContainer.innerHTML = `<div class="empty-notes">📭 Nenhuma nota encontrada. ${notes.length === 0 ? 'Clique em "Adicionar nota" para começar!' : 'Tente outro termo de busca.'}</div>`;
+            return;
+        }
+
+        // Montar HTML das notas
+        let html = '';
+        for (let note of filtered) {
+            const dataCriacao = formatDate(note.createdAt);
+            const dataAtualizacao = note.updatedAt && note.updatedAt !== note.createdAt ? ` · editado: ${formatDate(note.updatedAt)}` : '';
+            html += `
+                <div class="note-card" data-id="${note.id}">
+                    <div class="note-title">${escapeHtml(note.title)}</div>
+                    <div class="note-content">${escapeHtml(note.content).replace(/\n/g, '<br>')}</div>
+                    <div class="note-date">
+                        <span>📅 ${dataCriacao}</span>
+                        <span style="font-size:0.65rem;">${dataAtualizacao}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn-edit" data-action="edit" data-id="${note.id}">✏️ Editar</button>
+                        <button class="btn-delete" data-action="delete" data-id="${note.id}">🗑️ Excluir</button>
+                    </div>
+                </div>
+            `;
+        }
+        notesContainer.innerHTML = html;
+
+        // Adicionar event listeners nos botões dinâmicos
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                handleEditNote(id);
+            });
+        });
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                deleteNoteById(id);
+            });
+        });
+    }
+
+    // Função simples contra XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Eventos principais e inicialização
+    function setupEventListeners() {
+        addBtn.addEventListener('click', () => {
+            if (editModeId !== null) {
+                updateNote();
+            } else {
+                addNote();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            resetForm();
+            // opcional: mensagem sutil
+        });
+
+        searchInput.addEventListener('input', () => {
+            renderNotes();
+        });
+
+        // Tecla de atalho: se o usuário pressionar Ctrl+Enter dentro do textarea, adiciona/atualiza
+        bodyInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (editModeId !== null) updateNote();
+                else addNote();
+            }
+        });
+        titleInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (editModeId !== null) updateNote();
+                else addNote();
+            }
+        });
+    }
+
+    // carregar dados e iniciar
+    function init() {
+        loadFromLocalStorage();
+        setupEventListeners();
+    }
+
+    init();
+</script>
+</body>
+</html>
